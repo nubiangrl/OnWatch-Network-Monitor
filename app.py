@@ -112,6 +112,8 @@ from services.dependency_container_service import create_dependency_container
 from services.service_registry import ServiceRegistry
 from services.plugin_registry_service import PluginRegistryService
 from services.plugin_manager_service import PluginManagerService
+from services.plugin_discovery_service import PluginDiscoveryService
+
 
 # ======================================================
 # PHASE 27A - AUTHORITATIVE RELATIONSHIP ENGINE
@@ -161,6 +163,10 @@ app = Flask(__name__)
 SERVICE_REGISTRY = ServiceRegistry()
 
 PLUGIN_REGISTRY = PluginRegistryService()
+
+PLUGIN_DISCOVERY = PluginDiscoveryService(
+    plugin_root="plugins"
+)
 
 PLUGIN_MANAGER = PluginManagerService(
     plugin_registry=PLUGIN_REGISTRY,
@@ -19174,6 +19180,12 @@ SERVICE_REGISTRY.register(
     "plugin_registry",
     PLUGIN_REGISTRY,
     source="phase31"
+)
+
+SERVICE_REGISTRY.register(
+    "plugin_discovery",
+    PLUGIN_DISCOVERY,
+    source="phase31.2"
 )
 
 SERVICE_REGISTRY.register(
