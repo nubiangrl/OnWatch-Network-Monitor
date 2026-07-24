@@ -109,7 +109,9 @@ from services.application_bootstrap_service import run_application
 from services.route_registration_service import register_application_routes
 from services.dependency_container_service import create_dependency_container
 
-
+from services.service_registry import ServiceRegistry
+from services.plugin_registry_service import PluginRegistryService
+from services.plugin_manager_service import PluginManagerService
 
 # ======================================================
 # PHASE 27A - AUTHORITATIVE RELATIONSHIP ENGINE
@@ -151,6 +153,19 @@ except Exception as remote_restore_import_error:
 
 
 app = Flask(__name__)
+
+# ======================================================
+# PHASE 31.1B - PLUGIN INFRASTRUCTURE
+# ======================================================
+
+SERVICE_REGISTRY = ServiceRegistry()
+
+PLUGIN_REGISTRY = PluginRegistryService()
+
+PLUGIN_MANAGER = PluginManagerService(
+    plugin_registry=PLUGIN_REGISTRY,
+    service_registry=SERVICE_REGISTRY
+)
 
 # PHASE 26B.7G - FULL HARD-CODED INFRASTRUCTURE REMOVAL
 # Device identity, role, topology placement, and interface choices are data-driven.
@@ -19150,6 +19165,28 @@ def build_phase26_infrastructure_payload():
 
 # PHASE 30.5 - VALIDATED APPLICATION DEPENDENCY BOUNDARY
 APPLICATION_DEPENDENCIES = create_dependency_container(globals())
+
+# ======================================================
+# PHASE 31.1B - REGISTER PLUGIN INFRASTRUCTURE
+# ======================================================
+
+SERVICE_REGISTRY.register(
+    "plugin_registry",
+    PLUGIN_REGISTRY,
+    source="phase31"
+)
+
+SERVICE_REGISTRY.register(
+    "plugin_manager",
+    PLUGIN_MANAGER,
+    source="phase31"
+)
+
+SERVICE_REGISTRY.register(
+    "application_dependencies",
+    APPLICATION_DEPENDENCIES,
+    source="phase31"
+)
 
 # PHASE 30.4 - CENTRALIZED ROUTE REGISTRATION AND DEPENDENCY WIRING
 register_application_routes(app, APPLICATION_DEPENDENCIES)
