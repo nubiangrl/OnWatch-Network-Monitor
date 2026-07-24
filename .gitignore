@@ -42,3 +42,42 @@ archive/
 
 # Repository audit reports
 repository_audit_*.txt
+
+###############################################################################
+# On Watch Network Monitor
+# Runtime Generated Files
+###############################################################################
+
+# Runtime configuration
+config.json
+
+# Runtime monitoring data
+data/alerts.json
+data/internet_uptime_history.json
+data/uptime_stats.json
+
+# IEEE downloaded databases
+data/ieee_oui/mam.csv
+data/ieee_oui/oui.csv
+data/ieee_oui/oui36.csv
+
+# Local backups
+*.pre_phase*
+*.bak
+*.backup
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+###############################################################################
