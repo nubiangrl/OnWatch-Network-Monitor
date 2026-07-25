@@ -120,6 +120,8 @@ from services.plugin_dependency_resolution_service import (
     PluginDependencyResolutionService,
 )
 from services.plugin_loader_service import PluginLoaderService
+from services.plugin_lifecycle_service import PluginLifecycleService
+
 
 
 # ======================================================
@@ -188,7 +190,14 @@ PLUGIN_LOADER = PluginLoaderService(
 
 PLUGIN_MANAGER = PluginManagerService(
     plugin_registry=PLUGIN_REGISTRY,
-    service_registry=SERVICE_REGISTRY
+    service_registry=SERVICE_REGISTRY,
+)
+
+PLUGIN_LIFECYCLE = PluginLifecycleService(
+    plugin_loader=PLUGIN_LOADER,
+    plugin_manager=PLUGIN_MANAGER,
+    plugin_registry=PLUGIN_REGISTRY,
+    service_registry=SERVICE_REGISTRY,
 )
 
 # PHASE 26B.7G - FULL HARD-CODED INFRASTRUCTURE REMOVAL
@@ -19216,6 +19225,18 @@ SERVICE_REGISTRY.register(
     "plugin_dependency_resolver",
     PLUGIN_DEPENDENCY_RESOLVER,
     source="phase31.4"
+)
+
+SERVICE_REGISTRY.register(
+    "plugin_loader",
+    PLUGIN_LOADER,
+    source="phase31.5"
+)
+
+SERVICE_REGISTRY.register(
+    "plugin_lifecycle",
+    PLUGIN_LIFECYCLE,
+    source="phase31.6"
 )
 
 SERVICE_REGISTRY.register(
