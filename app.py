@@ -121,7 +121,7 @@ from services.plugin_dependency_resolution_service import (
 )
 from services.plugin_loader_service import PluginLoaderService
 from services.plugin_lifecycle_service import PluginLifecycleService
-
+from services.plugin_event_bus_service import PluginEventBusService
 
 
 # ======================================================
@@ -199,6 +199,8 @@ PLUGIN_LIFECYCLE = PluginLifecycleService(
     plugin_registry=PLUGIN_REGISTRY,
     service_registry=SERVICE_REGISTRY,
 )
+
+PLUGIN_EVENT_BUS = PluginEventBusService()
 
 # PHASE 26B.7G - FULL HARD-CODED INFRASTRUCTURE REMOVAL
 # Device identity, role, topology placement, and interface choices are data-driven.
@@ -19237,6 +19239,12 @@ SERVICE_REGISTRY.register(
     "plugin_lifecycle",
     PLUGIN_LIFECYCLE,
     source="phase31.6"
+)
+
+SERVICE_REGISTRY.register(
+    "plugin_event_bus",
+    PLUGIN_EVENT_BUS,
+    source="phase31.7"
 )
 
 SERVICE_REGISTRY.register(
