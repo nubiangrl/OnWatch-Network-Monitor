@@ -119,6 +119,7 @@ from services.plugin_metadata_validation_service import (
 from services.plugin_dependency_resolution_service import (
     PluginDependencyResolutionService,
 )
+from services.plugin_loader_service import PluginLoaderService
 
 
 # ======================================================
@@ -179,6 +180,11 @@ PLUGIN_METADATA_VALIDATOR = PluginMetadataValidationService(
 )
 
 PLUGIN_DEPENDENCY_RESOLVER = PluginDependencyResolutionService()
+
+PLUGIN_LOADER = PluginLoaderService(
+    plugin_registry=PLUGIN_REGISTRY,
+    service_registry=SERVICE_REGISTRY,
+)
 
 PLUGIN_MANAGER = PluginManagerService(
     plugin_registry=PLUGIN_REGISTRY,
