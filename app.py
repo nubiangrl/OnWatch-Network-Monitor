@@ -116,6 +116,9 @@ from services.plugin_discovery_service import PluginDiscoveryService
 from services.plugin_metadata_validation_service import (
     PluginMetadataValidationService,
 )
+from services.plugin_dependency_resolution_service import (
+    PluginDependencyResolutionService,
+)
 
 
 # ======================================================
@@ -174,6 +177,8 @@ PLUGIN_DISCOVERY = PluginDiscoveryService(
 PLUGIN_METADATA_VALIDATOR = PluginMetadataValidationService(
     core_version="1.0.0"
 )
+
+PLUGIN_DEPENDENCY_RESOLVER = PluginDependencyResolutionService()
 
 PLUGIN_MANAGER = PluginManagerService(
     plugin_registry=PLUGIN_REGISTRY,
@@ -19196,6 +19201,18 @@ SERVICE_REGISTRY.register(
 )
 
 SERVICE_REGISTRY.register(
+    "plugin_metadata_validator",
+    PLUGIN_METADATA_VALIDATOR,
+    source="phase31.3"
+)
+
+SERVICE_REGISTRY.register(
+    "plugin_dependency_resolver",
+    PLUGIN_DEPENDENCY_RESOLVER,
+    source="phase31.4"
+)
+
+SERVICE_REGISTRY.register(
     "plugin_manager",
     PLUGIN_MANAGER,
     source="phase31"
@@ -19205,12 +19222,6 @@ SERVICE_REGISTRY.register(
     "application_dependencies",
     APPLICATION_DEPENDENCIES,
     source="phase31"
-)
-
-SERVICE_REGISTRY.register(
-    "plugin_metadata_validator",
-    PLUGIN_METADATA_VALIDATOR,
-    source="phase31.3"
 )
 
 # PHASE 30.4 - CENTRALIZED ROUTE REGISTRATION AND DEPENDENCY WIRING
