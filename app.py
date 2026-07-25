@@ -122,7 +122,8 @@ from services.plugin_dependency_resolution_service import (
 from services.plugin_loader_service import PluginLoaderService
 from services.plugin_lifecycle_service import PluginLifecycleService
 from services.plugin_event_bus_service import PluginEventBusService
-
+from services.plugin_manager_service import PluginManagerService
+from services.plugin_api_service import PluginAPIService
 
 # ======================================================
 # PHASE 27A - AUTHORITATIVE RELATIONSHIP ENGINE
@@ -188,6 +189,9 @@ PLUGIN_LOADER = PluginLoaderService(
     service_registry=SERVICE_REGISTRY,
 )
 
+PLUGIN_EVENT_BUS = PluginEventBusService(
+)
+
 PLUGIN_MANAGER = PluginManagerService(
     plugin_registry=PLUGIN_REGISTRY,
     service_registry=SERVICE_REGISTRY,
@@ -200,7 +204,16 @@ PLUGIN_LIFECYCLE = PluginLifecycleService(
     service_registry=SERVICE_REGISTRY,
 )
 
-PLUGIN_EVENT_BUS = PluginEventBusService()
+plugin_api = PluginAPIService(
+    plugin_registry=PLUGIN_REGISTRY,
+    plugin_discovery=PLUGIN_DISCOVERY,
+    plugin_metadata_validator=PLUGIN_METADATA_VALIDATOR,
+    plugin_dependency_resolver=PLUGIN_DEPENDENCY_RESOLVER,
+    plugin_loader=PLUGIN_LOADER,
+    plugin_lifecycle=PLUGIN_LIFECYCLE,
+    plugin_event_bus=PLUGIN_EVENT_BUS,
+    plugin_manager=PLUGIN_MANAGER,
+)
 
 # PHASE 26B.7G - FULL HARD-CODED INFRASTRUCTURE REMOVAL
 # Device identity, role, topology placement, and interface choices are data-driven.
@@ -19245,6 +19258,12 @@ SERVICE_REGISTRY.register(
     "plugin_event_bus",
     PLUGIN_EVENT_BUS,
     source="phase31.7"
+)
+
+SERVICE_REGISTRY.register(
+    "plugin_api",
+    plugin_api,
+    source="phase31.8",
 )
 
 SERVICE_REGISTRY.register(
