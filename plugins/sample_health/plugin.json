@@ -1,0 +1,21 @@
+{
+  "plugin_id": "sample_health",
+  "name": "Sample Health Plugin",
+  "version": "1.0.0",
+  "author": "On Watch Network Monitor",
+  "description": "Reference plugin demonstrating the Phase 31.9 Plugin SDK.",
+  "category": "Monitoring",
+  "minimum_core_version": "1.0.0",
+  "capabilities": [
+    "health.reporting",
+    "sample.demonstration"
+  ],
+  "required_plugins": [],
+  "optional_plugins": [],
+  "entry_point": "plugins.sample_health.plugin:create_plugin",
+  "enabled_by_default": false,
+  "configuration": {
+    "enabled": true,
+    "message": "Sample plugin is operational."
+  }
+}
