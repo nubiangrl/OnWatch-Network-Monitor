@@ -38,3 +38,8 @@ def register_dashboard_routes(
     def noc_tools_page():
         context = build_dashboard_context()
         return render_template("noc_tools.html", **context)
+
+    @app.route("/validation-matrix")
+    def validation_matrix_page():
+        context = build_dashboard_context()
+        return render_template("validation_matrix.html", **context)

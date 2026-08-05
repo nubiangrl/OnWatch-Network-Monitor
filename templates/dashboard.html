@@ -3490,6 +3490,54 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    const LIVE_ALERT_EVENT_STORAGE_KEY = "onWatchLastAlertEventId";
+
+    function getLastProcessedAlertEventId() {
+        return localStorage.getItem(LIVE_ALERT_EVENT_STORAGE_KEY) || "";
+    }
+
+    function setLastProcessedAlertEventId(eventId) {
+        if (!eventId) {
+            return;
+        }
+
+        localStorage.setItem(LIVE_ALERT_EVENT_STORAGE_KEY, eventId);
+    }
+
+    function synchronizeBackendAlertTransitions(data) {
+        if (!data) {
+            return false;
+        }
+
+        var eventId = data.latest_alert_event_id || "";
+        var voiceMessage = data.latest_voice_message || "";
+
+        if (!eventId) {
+            return false;
+        }
+
+        var previousEventId = getLastProcessedAlertEventId();
+
+        // First visit after Phase 32 deployment:
+        // record the current event silently so historical alerts are not replayed.
+        if (!previousEventId) {
+            setLastProcessedAlertEventId(eventId);
+            return false;
+        }
+
+        if (previousEventId === eventId) {
+            return false;
+        }
+
+        setLastProcessedAlertEventId(eventId);
+
+        if (voiceMessage) {
+            speak(voiceMessage);
+        }
+
+        return true;
+    }
+
     function speak(message) {
         if (!("speechSynthesis" in window)) {
             return;
@@ -3580,8 +3628,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         updateVisualAlertCenter(data);
         updateActiveAlertSummary(data);
-        synchronizeVoiceAlerts(data);
-    }
+        synchronizeBackendAlertTransitions(data);
+     }
 
     window.updateLiveAlertSynchronization = updateLiveAlertSynchronization;
 

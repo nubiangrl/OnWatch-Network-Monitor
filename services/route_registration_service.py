@@ -13,6 +13,7 @@ from routes.api import (
 )
 from routes.dashboard import register_dashboard_routes
 from routes.topology_api import register_topology_lifecycle_api_routes
+from routes.validation_api import register_validation_api_routes
 
 
 def _require(namespace: Mapping[str, Any], name: str) -> Any:
@@ -34,6 +35,14 @@ def register_application_routes(app: Any, namespace: Mapping[str, Any]) -> None:
 
     register_api_routes(app)
 
+    register_validation_api_routes(
+        app,
+       service=_require(
+            namespace,
+            "VALIDATION_MATRIX_ORCHESTRATOR",
+        ),
+    )
+   
     build_topology_change_summary = _require(
         namespace,
         "build_topology_change_summary",

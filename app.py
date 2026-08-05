@@ -108,6 +108,15 @@ from services.background_worker_service import (
 from services.application_bootstrap_service import run_application
 from services.route_registration_service import register_application_routes
 from services.dependency_container_service import create_dependency_container
+from services.validation_matrix_service import ValidationMatrixService
+
+from services.validation_provider_service import (
+    register_default_validation_providers,
+)
+
+from services.validation_matrix_orchestrator import (
+    ValidationMatrixOrchestrator,
+)
 
 from services.service_registry import ServiceRegistry
 from services.plugin_registry_service import PluginRegistryService
@@ -171,6 +180,23 @@ app = Flask(__name__)
 # ======================================================
 
 SERVICE_REGISTRY = ServiceRegistry()
+
+# ======================================================
+# PHASE 33.1 - VALIDATION MATRIX SERVICE
+# ======================================================
+
+validation_matrix_service = ValidationMatrixService()
+
+VALIDATION_PROVIDER_SERVICE = register_default_validation_providers(
+    validation_matrix_service,
+    app=app,
+    namespace=globals(),
+    service_registry=SERVICE_REGISTRY,
+)
+
+VALIDATION_MATRIX_ORCHESTRATOR = ValidationMatrixOrchestrator(
+    matrix_service=validation_matrix_service,
+)
 
 PLUGIN_REGISTRY = PluginRegistryService()
 
@@ -19270,6 +19296,18 @@ SERVICE_REGISTRY.register(
     "plugin_manager",
     PLUGIN_MANAGER,
     source="phase31"
+)
+
+SERVICE_REGISTRY.register(
+    "validation_matrix_service",
+    validation_matrix_service,
+    source="phase33.1",
+)
+
+SERVICE_REGISTRY.register(
+    "validation_matrix_orchestrator",
+    VALIDATION_MATRIX_ORCHESTRATOR,
+    source="phase33.2H",
 )
 
 SERVICE_REGISTRY.register(

@@ -15,6 +15,8 @@ CORE_DEPENDENCIES = (
     "monitor_loop",
     "start_monitoring_worker",
     "build_dashboard_context",
+    "validation_matrix_service",
+    "VALIDATION_MATRIX_ORCHESTRATOR",
     "build_topology_change_summary",
     "build_self_building_topology_summary",
     "build_self_building_topology",

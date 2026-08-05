@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation Matrix | On Watch Network Monitor</title>
+    <style>
+        :root {
+            --page-bg: #061426;
+            --panel-bg: #0a1c31;
+            --panel-bg-2: #0d2540;
+            --panel-border: #1f5278;
+            --accent-blue: #2faeff;
+            --accent-yellow: #ffe735;
+            --text-main: #f2f7fb;
+            --text-muted: #a9c3d8;
+            --pass: #00dc75;
+            --warning: #ffc928;
+            --fail: #ff4855;
+            --pending: #b27aff;
+            --blocked: #ff8b32;
+            --not-tested: #78899b;
+            --button-blue: #0878f9;
+            --button-green: #009b45;
+            --button-red: #cf1118;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            background: var(--page-bg);
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(circle at top, rgba(24, 91, 143, 0.17), transparent 32rem),
+                var(--page-bg);
+            color: var(--text-main);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        button,
+        select,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .page-shell {
+            width: min(1880px, 100%);
+            margin: 0 auto;
+            padding: 0 18px 36px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 20px 18px 18px;
+            border-bottom: 1px solid #173b59;
+        }
+
+        .brand-eyebrow {
+            margin-bottom: 3px;
+            color: #87d5ff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 6px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            color: #fff;
+            font-size: clamp(30px, 4.5vw, 55px);
+            line-height: 1.05;
+            letter-spacing: 2px;
+        }
+
+        .hero-subtitle {
+            display: inline-block;
+            margin-top: 13px;
+            padding: 10px 30px;
+            border-radius: 8px;
+            background: var(--accent-yellow);
+            color: #07162a;
+            font-size: clamp(14px, 1.6vw, 20px);
+            font-weight: 900;
+        }
+
+        .top-navigation {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 18px;
+            border: 1px solid #246da0;
+            border-radius: 8px;
+            background: #0d2946;
+            color: #fff;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid var(--panel-border);
+            border-radius: 999px;
+            background: #07182b;
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        .connection-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--warning);
+            box-shadow: 0 0 12px currentColor;
+        }
+
+        .connection-status.online .connection-dot {
+            background: var(--pass);
+        }
+
+        .connection-status.error .connection-dot {
+            background: var(--fail);
+        }
+
+        .panel {
+            margin-bottom: 16px;
+            border: 1px solid var(--panel-border);
+            border-radius: 13px;
+            background: linear-gradient(180deg, rgba(13, 37, 64, 0.94), rgba(7, 25, 44, 0.96));
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+            overflow: hidden;
+        }
+
+        .panel-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            border-bottom: 1px solid #19486e;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            color: var(--accent-blue);
+            font-size: 23px;
+        }
+
+        .panel-heading p {
+            width: 100%;
+            margin: 2px 0 0;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .phase-badge {
+            padding: 7px 12px;
+            border: 1px solid var(--pass);
+            border-radius: 999px;
+            color: var(--pass);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .readiness-layout {
+            display: grid;
+            grid-template-columns: minmax(240px, 370px) 1fr;
+            gap: 18px;
+            padding: 18px;
+        }
+
+        .readiness-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 210px;
+            padding: 24px;
+            border: 1px solid #2784bd;
+            border-radius: 12px;
+            background: rgba(4, 19, 35, 0.76);
+            text-align: center;
+        }
+
+        .readiness-label {
+            color: var(--text-muted);
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .readiness-number {
+            margin: 10px 0;
+            color: var(--accent-blue);
+            font-size: 68px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .progress-track {
+            height: 18px;
+            border: 1px solid #234d6d;
+            border-radius: 999px;
+            background: #071322;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #0572e6, #00d876);
+            transition: width 350ms ease;
+        }
+
+        .readiness-footnote {
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(145px, 1fr));
+            gap: 12px;
+        }
+
+        .kpi-card {
+            min-height: 98px;
+            padding: 15px;
+            border: 1px solid #244f70;
+            border-radius: 10px;
+            background: rgba(5, 20, 36, 0.8);
+        }
+
+        .kpi-label {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            margin-top: 9px;
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .pass-text { color: var(--pass); }
+        .warning-text { color: var(--warning); }
+        .fail-text { color: var(--fail); }
+        .pending-text { color: var(--pending); }
+        .blocked-text { color: var(--blocked); }
+        .not-tested-text { color: var(--not-tested); }
+        .blue-text { color: var(--accent-blue); }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 18px;
+        }
+
+        .toolbar-spacer {
+            flex: 1 1 auto;
+        }
+
+        .toolbar button,
+        .toolbar select {
+            min-height: 40px;
+            border-radius: 7px;
+            font-weight: 900;
+        }
+
+        .toolbar button {
+            padding: 0 17px;
+            border: 0;
+            color: #fff;
+        }
+
+        .toolbar select {
+            min-width: 220px;
+            padding: 0 12px;
+            border: 1px solid #2e6289;
+            background: #f3f8fc;
+            color: #07162a;
+        }
+
+        .btn-run { background: var(--button-green); }
+        .btn-refresh { background: var(--button-blue); }
+        .btn-reset { background: var(--button-red); }
+
+        .auto-refresh-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        .auto-refresh-label input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(280px, 1fr));
+            gap: 13px;
+            padding: 18px;
+        }
+
+        .module-card {
+            border: 1px solid #265675;
+            border-left: 5px solid var(--not-tested);
+            border-radius: 10px;
+            background: rgba(5, 21, 37, 0.88);
+            overflow: hidden;
+        }
+
+        .module-card.status-PASS { border-left-color: var(--pass); }
+        .module-card.status-WARNING { border-left-color: var(--warning); }
+        .module-card.status-FAIL { border-left-color: var(--fail); }
+        .module-card.status-PENDING { border-left-color: var(--pending); }
+        .module-card.status-BLOCKED { border-left-color: var(--blocked); }
+        .module-card.status-NOT_TESTED { border-left-color: var(--not-tested); }
+
+        .module-card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #183c59;
+        }
+
+        .module-card h3 {
+            margin: 0;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .module-description {
+            margin: 6px 0 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.35;
+        }
+
+        .module-score {
+            color: var(--accent-blue);
+            font-size: 25px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .module-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 13px 15px;
+        }
+
+        .module-stat {
+            padding: 8px;
+            border-radius: 7px;
+            background: #07182b;
+            text-align: center;
+        }
+
+        .module-stat span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .module-stat strong {
+            display: block;
+            margin-top: 4px;
+            font-size: 18px;
+        }
+
+        .module-actions {
+            padding: 0 15px 14px;
+        }
+
+        .module-actions button {
+            width: 100%;
+            min-height: 36px;
+            border: 1px solid #2c79a9;
+            border-radius: 7px;
+            background: #0a2b49;
+            color: #dff5ff;
+            font-weight: 900;
+        }
+
+        .table-wrap {
+            padding: 0 18px 18px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th {
+            padding: 12px 10px;
+            background: #0860c9;
+            color: #fff;
+            font-size: 12px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #1c3d58;
+            color: #dbe9f4;
+            vertical-align: top;
+        }
+
+        tbody tr:hover {
+            background: rgba(35, 112, 165, 0.11);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 92px;
+            padding: 5px 9px;
+            border: 1px solid currentColor;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .status-PASS { color: var(--pass); }
+        .status-WARNING { color: var(--warning); }
+        .status-FAIL { color: var(--fail); }
+        .status-PENDING { color: var(--pending); }
+        .status-BLOCKED { color: var(--blocked); }
+        .status-NOT_TESTED { color: var(--not-tested); }
+
+        .item-run-button {
+            min-height: 31px;
+            padding: 0 12px;
+            border: 1px solid #2a75a7;
+            border-radius: 6px;
+            background: #0a2b49;
+            color: #fff;
+            font-weight: 900;
+        }
+
+        .empty-state,
+        .error-state {
+            margin: 18px;
+            padding: 20px;
+            border-radius: 9px;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .empty-state {
+            border: 1px solid #2b526e;
+            background: #07192b;
+            color: var(--text-muted);
+        }
+
+        .error-state {
+            border: 1px solid var(--fail);
+            background: rgba(120, 8, 20, 0.22);
+            color: #ffb9c0;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 10, 19, 0.72);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-card {
+            padding: 22px 30px;
+            border: 1px solid var(--accent-blue);
+            border-radius: 10px;
+            background: #081a2e;
+            color: #fff;
+            font-weight: 900;
+            box-shadow: 0 0 35px rgba(47, 174, 255, 0.25);
+        }
+
+        .footer {
+            margin-top: 18px;
+            padding: 16px;
+            border-top: 1px solid #173b59;
+            color: #7fb7d7;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        @media (max-width: 1200px) {
+            .readiness-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .modules-grid {
+                grid-template-columns: repeat(2, minmax(260px, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page-shell {
+                padding-left: 9px;
+                padding-right: 9px;
+            }
+
+            .kpi-grid,
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                align-items: stretch;
+            }
+
+            .toolbar button,
+            .toolbar select,
+            .auto-refresh-label {
+                width: 100%;
+            }
+
+            .toolbar-spacer {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="brand-eyebrow">ON WATCH</div>
+        <h1>VALIDATION MATRIX CENTER</h1>
+        <div class="hero-subtitle">Enterprise Readiness • Live Validation • Engineering Assurance</div>
+    </header>
+
+    <main class="page-shell">
+        <div class="top-navigation">
+            <a class="back-link" href="/">← Back to Dashboard</a>
+            <div id="connectionStatus" class="connection-status">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Connecting to Validation API</span>
+            </div>
+        </div>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>📋 Enterprise Validation Overview</h2>
+                    <p>Live readiness calculation from the Phase 33 Validation Matrix engine.</p>
+                </div>
+                <span class="phase-badge">PHASE 33.1C</span>
+            </div>
+
+            <div class="readiness-layout">
+                <div class="readiness-card">
+                    <div class="readiness-label">ENTERPRISE READINESS</div>
+                    <div id="readinessNumber" class="readiness-number">0.00%</div>
+                    <div class="progress-track">
+                        <div id="readinessProgress" class="progress-fill"></div>
+                    </div>
+                    <div id="readinessFootnote" class="readiness-footnote">Waiting for validation data</div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Modules</div>
+                        <div id="modulesKpi" class="kpi-value blue-text">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Features</div>
+                        <div id="featuresKpi" class="kpi-value blue-text">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Passed</div>
+                        <div id="passKpi" class="kpi-value pass-text">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Warnings</div>
+                        <div id="warningKpi" class="kpi-value warning-text">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Failures</div>
+                        <div id="failKpi" class="kpi-value fail-text">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Pending</div>
+                        <div id="pendingKpi" class="kpi-value pending-text">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Blocked</div>
+                        <div id="blockedKpi" class="kpi-value blocked-text">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Not Tested</div>
+                        <div id="notTestedKpi" class="kpi-value not-tested-text">0</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="enterpriseReadinessPanel">
+            <div class="panel-heading">
+                <div>
+                    <h2>🛡 Enterprise Readiness &amp; Release Gate</h2>
+                    <p>
+                        Live production-readiness decision, coverage, engineering
+                        health, stability, performance, and deployment risk.
+                    </p>
+                </div>
+                <span id="readinessDecisionBadge" class="phase-badge">
+                    INSUFFICIENT DATA
+                </span>
+            </div>
+
+            <div class="kpi-grid" style="padding: 18px;">
+                <div class="kpi-card">
+                    <div class="kpi-label">Release Gate</div>
+                    <div id="releaseGateKpi" class="kpi-value not-tested-text">
+                        WAITING
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Coverage</div>
+                    <div id="coverageKpi" class="kpi-value blue-text">
+                        0.00%
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Health Score</div>
+                    <div id="healthScoreKpi" class="kpi-value blue-text">
+                        0.00%
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Stability</div>
+                    <div id="stabilityScoreKpi" class="kpi-value blue-text">
+                        0.00%
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Performance</div>
+                    <div id="performanceScoreKpi" class="kpi-value blue-text">
+                        0.00%
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Regression Score</div>
+                    <div id="regressionScoreKpi" class="kpi-value blue-text">
+                        0.00%
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Failure Risk</div>
+                    <div id="failureRiskKpi" class="kpi-value fail-text">
+                        0.00%
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Blockers / Warnings</div>
+                    <div id="readinessFindingsKpi" class="kpi-value warning-text">
+                        0 / 0
+                    </div>
+                </div>
+            </div>
+
+            <div
+                id="readinessMessage"
+                class="readiness-footnote"
+                style="margin: 0 18px 0;"
+            >
+                Waiting for enterprise readiness data.
+            </div>
+
+            <div
+                id="readinessRecommendations"
+                class="module-description"
+                style="margin: 10px 18px 18px;"
+            >
+                Run the Validation Matrix to generate release recommendations.
+            </div>
+        </section>
+
+        <section class="panel" id="validationStatisticsPanel">
+            <div class="panel-heading">
+                <div>
+                    <h2>📊 Validation Statistics &amp; Trends</h2>
+                    <p>
+                        Live execution volume, observed coverage, pass and failure
+                        rates, performance timing, recoveries, and regressions.
+                    </p>
+                </div>
+                <span id="statisticsWindowBadge" class="phase-badge">
+                    24-HOUR WINDOW
+                </span>
+            </div>
+
+            <div class="kpi-grid" style="padding: 18px;">
+                <div class="kpi-card">
+                    <div class="kpi-label">Executions</div>
+                    <div id="statisticsExecutionsKpi" class="kpi-value blue-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Modules Observed</div>
+                    <div id="statisticsModulesKpi" class="kpi-value blue-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Items Observed</div>
+                    <div id="statisticsItemsKpi" class="kpi-value blue-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Providers Observed</div>
+                    <div id="statisticsProvidersKpi" class="kpi-value blue-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Pass Rate</div>
+                    <div id="statisticsPassRateKpi" class="kpi-value pass-text">0.00%</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Warning Rate</div>
+                    <div id="statisticsWarningRateKpi" class="kpi-value warning-text">0.00%</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Failure Rate</div>
+                    <div id="statisticsFailureRateKpi" class="kpi-value fail-text">0.00%</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Weighted Health</div>
+                    <div id="statisticsHealthKpi" class="kpi-value blue-text">0.00%</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Average Duration</div>
+                    <div id="statisticsAverageDurationKpi" class="kpi-value blue-text">—</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">P95 Duration</div>
+                    <div id="statisticsP95DurationKpi" class="kpi-value blue-text">—</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Recoveries</div>
+                    <div id="statisticsRecoveriesKpi" class="kpi-value pass-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Regressions</div>
+                    <div id="statisticsRegressionsKpi" class="kpi-value fail-text">0</div>
+                </div>
+            </div>
+
+            <div
+                id="statisticsMessage"
+                class="readiness-footnote"
+                style="margin: 0 18px 18px;"
+            >
+                Waiting for validation statistics.
+            </div>
+        </section>
+
+        <section class="panel" id="validationSchedulerPanel">
+            <div class="panel-heading">
+                <div>
+                    <h2>🕒 Validation Scheduler</h2>
+                    <p>
+                        Live scheduler state, configured jobs, enabled schedules,
+                        execution history, and the next planned validation run.
+                    </p>
+                </div>
+                <span id="schedulerStateBadge" class="phase-badge">
+                    STOPPED
+                </span>
+            </div>
+
+            <div class="kpi-grid" style="padding: 18px;">
+                <div class="kpi-card">
+                    <div class="kpi-label">Scheduler State</div>
+                    <div id="schedulerStateKpi" class="kpi-value not-tested-text">
+                        STOPPED
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Configured Jobs</div>
+                    <div id="schedulerJobsKpi" class="kpi-value blue-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Enabled Jobs</div>
+                    <div id="schedulerEnabledJobsKpi" class="kpi-value pass-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Active Jobs</div>
+                    <div id="schedulerActiveJobsKpi" class="kpi-value warning-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">History Entries</div>
+                    <div id="schedulerHistoryKpi" class="kpi-value blue-text">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Poll Interval</div>
+                    <div id="schedulerPollIntervalKpi" class="kpi-value blue-text">—</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Thread</div>
+                    <div id="schedulerThreadKpi" class="kpi-value not-tested-text">OFFLINE</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label">Next Run</div>
+                    <div id="schedulerNextRunKpi" class="kpi-value blue-text" style="font-size: 18px;">
+                        Not scheduled
+                    </div>
+                </div>
+            </div>
+
+            <div
+                id="schedulerMessage"
+                class="readiness-footnote"
+                style="margin: 0 18px 18px;"
+            >
+                The Validation Scheduler is stopped by default.
+            </div>
+        </section>
+
+        <section class="panel" id="validationTimelinePanel">
+            <div class="panel-heading">
+                <div>
+                    <h2>🧭 Validation Execution Timeline</h2>
+                    <p>
+                        Most recent validation executions, provider results,
+                        status changes, duration, and operational notes.
+                    </p>
+                </div>
+                <span id="timelineCountBadge" class="phase-badge">
+                    0 EVENTS
+                </span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Module</th>
+                            <th>Validation Item</th>
+                            <th>Provider</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="validationTimelineBody">
+                        <tr>
+                            <td colspan="8">No validation execution history is available.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>⚙ Validation Controls</h2>
+                    <p>Run all validations, target one module, refresh live state, or reset results.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <select id="moduleFilter" aria-label="Filter validation module">
+                    <option value="">All modules</option>
+                </select>
+                <button id="runValidationButton" class="btn-run" type="button">▶ Run Validation</button>
+                <button id="refreshButton" class="btn-refresh" type="button">↻ Refresh</button>
+                <button id="resetButton" class="btn-reset" type="button">Reset Results</button>
+                <span class="toolbar-spacer"></span>
+                <label class="auto-refresh-label">
+                    <input id="autoRefreshCheckbox" type="checkbox" checked>
+                    Auto Refresh every 15 seconds
+                </label>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>🧩 Module Readiness</h2>
+                    <p>Weighted readiness, validation totals, and current state for each platform module.</p>
+                </div>
+            </div>
+            <div id="modulesGrid" class="modules-grid">
+                <div class="empty-state">Loading validation modules…</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>🔎 Validation Item Drill-Down</h2>
+                    <p>Detailed feature status, priority, provider assignment, timing, and operator notes.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Feature</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Provider</th>
+                            <th>Last Tested</th>
+                            <th>Duration</th>
+                            <th>Notes</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="validationItemsBody">
+                        <tr>
+                            <td colspan="10">Loading validation items…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div id="pageError" class="error-state" hidden></div>
+
+        <footer class="footer">
+            On Watch Network Monitor • Phase 33.1C • Validation Matrix Dashboard
+        </footer>
+    </main>
+
+    <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+        <div id="loadingMessage" class="loading-card">Processing validation request…</div>
+    </div>
+
+    <script>
+        "use strict";
+
+        const state = {
+            data: null,
+            selectedModule: "",
+            autoRefreshTimer: null,
+            requestInProgress: false
+        };
+
+        const elements = {
+            connectionStatus: document.getElementById("connectionStatus"),
+            connectionText: document.getElementById("connectionText"),
+            readinessNumber: document.getElementById("readinessNumber"),
+            readinessProgress: document.getElementById("readinessProgress"),
+            readinessFootnote: document.getElementById("readinessFootnote"),
+            modulesKpi: document.getElementById("modulesKpi"),
+            featuresKpi: document.getElementById("featuresKpi"),
+            passKpi: document.getElementById("passKpi"),
+            warningKpi: document.getElementById("warningKpi"),
+            failKpi: document.getElementById("failKpi"),
+            pendingKpi: document.getElementById("pendingKpi"),
+            blockedKpi: document.getElementById("blockedKpi"),
+            notTestedKpi: document.getElementById("notTestedKpi"),
+            moduleFilter: document.getElementById("moduleFilter"),
+            runValidationButton: document.getElementById("runValidationButton"),
+            refreshButton: document.getElementById("refreshButton"),
+            resetButton: document.getElementById("resetButton"),
+            autoRefreshCheckbox: document.getElementById("autoRefreshCheckbox"),
+            modulesGrid: document.getElementById("modulesGrid"),
+            validationItemsBody: document.getElementById("validationItemsBody"),
+            readinessDecisionBadge: document.getElementById("readinessDecisionBadge"),
+            releaseGateKpi: document.getElementById("releaseGateKpi"),
+            coverageKpi: document.getElementById("coverageKpi"),
+            healthScoreKpi: document.getElementById("healthScoreKpi"),
+            stabilityScoreKpi: document.getElementById("stabilityScoreKpi"),
+            performanceScoreKpi: document.getElementById("performanceScoreKpi"),
+            regressionScoreKpi: document.getElementById("regressionScoreKpi"),
+            failureRiskKpi: document.getElementById("failureRiskKpi"),
+            readinessFindingsKpi: document.getElementById("readinessFindingsKpi"),
+            readinessMessage: document.getElementById("readinessMessage"),
+            readinessRecommendations: document.getElementById("readinessRecommendations"),
+            statisticsWindowBadge: document.getElementById("statisticsWindowBadge"),
+            statisticsExecutionsKpi: document.getElementById("statisticsExecutionsKpi"),
+            statisticsModulesKpi: document.getElementById("statisticsModulesKpi"),
+            statisticsItemsKpi: document.getElementById("statisticsItemsKpi"),
+            statisticsProvidersKpi: document.getElementById("statisticsProvidersKpi"),
+            statisticsPassRateKpi: document.getElementById("statisticsPassRateKpi"),
+            statisticsWarningRateKpi: document.getElementById("statisticsWarningRateKpi"),
+            statisticsFailureRateKpi: document.getElementById("statisticsFailureRateKpi"),
+            statisticsHealthKpi: document.getElementById("statisticsHealthKpi"),
+            statisticsAverageDurationKpi: document.getElementById("statisticsAverageDurationKpi"),
+            statisticsP95DurationKpi: document.getElementById("statisticsP95DurationKpi"),
+            statisticsRecoveriesKpi: document.getElementById("statisticsRecoveriesKpi"),
+            statisticsRegressionsKpi: document.getElementById("statisticsRegressionsKpi"),
+            statisticsMessage: document.getElementById("statisticsMessage"),
+            schedulerStateBadge: document.getElementById("schedulerStateBadge"),
+            schedulerStateKpi: document.getElementById("schedulerStateKpi"),
+            schedulerJobsKpi: document.getElementById("schedulerJobsKpi"),
+            schedulerEnabledJobsKpi: document.getElementById("schedulerEnabledJobsKpi"),
+            schedulerActiveJobsKpi: document.getElementById("schedulerActiveJobsKpi"),
+            schedulerHistoryKpi: document.getElementById("schedulerHistoryKpi"),
+            schedulerPollIntervalKpi: document.getElementById("schedulerPollIntervalKpi"),
+            schedulerThreadKpi: document.getElementById("schedulerThreadKpi"),
+            schedulerNextRunKpi: document.getElementById("schedulerNextRunKpi"),
+            schedulerMessage: document.getElementById("schedulerMessage"),
+            timelineCountBadge: document.getElementById("timelineCountBadge"),
+            validationTimelineBody: document.getElementById("validationTimelineBody"),
+            pageError: document.getElementById("pageError"),
+            loadingOverlay: document.getElementById("loadingOverlay"),
+            loadingMessage: document.getElementById("loadingMessage")
+        };
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function formatTimestamp(value) {
+            if (!value) {
+                return "Never";
+            }
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) {
+                return String(value);
+            }
+
+            return date.toLocaleString();
+        }
+
+        function formatDuration(value) {
+            const numeric = Number(value || 0);
+            if (numeric <= 0) {
+                return "—";
+            }
+            return `${numeric.toFixed(3)} ms`;
+        }
+
+        function setConnection(mode, message) {
+            elements.connectionStatus.classList.remove("online", "error");
+            if (mode) {
+                elements.connectionStatus.classList.add(mode);
+            }
+            elements.connectionText.textContent = message;
+        }
+
+        function setLoading(active, message = "Processing validation request…") {
+            state.requestInProgress = active;
+            elements.loadingMessage.textContent = message;
+            elements.loadingOverlay.classList.toggle("active", active);
+            elements.loadingOverlay.setAttribute("aria-hidden", String(!active));
+            elements.runValidationButton.disabled = active;
+            elements.refreshButton.disabled = active;
+            elements.resetButton.disabled = active;
+        }
+
+        function showError(message) {
+            elements.pageError.hidden = false;
+            elements.pageError.textContent = message;
+        }
+
+        function clearError() {
+            elements.pageError.hidden = true;
+            elements.pageError.textContent = "";
+        }
+
+        async function apiRequest(url, options = {}) {
+            const response = await fetch(url, {
+                cache: "no-store",
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(options.headers || {})
+                },
+                ...options
+            });
+
+            let payload;
+            try {
+                payload = await response.json();
+            } catch (error) {
+                throw new Error(`Validation API returned invalid JSON (${response.status})`);
+            }
+
+            if (!response.ok || payload.ok === false) {
+                throw new Error(payload.error || `Validation API request failed (${response.status})`);
+            }
+
+            return payload;
+        }
+
+        function dominantStatus(counts) {
+            if ((counts.FAIL || 0) > 0) return "FAIL";
+            if ((counts.BLOCKED || 0) > 0) return "BLOCKED";
+            if ((counts.WARNING || 0) > 0) return "WARNING";
+            if ((counts.PENDING || 0) > 0) return "PENDING";
+            if ((counts.NOT_TESTED || 0) > 0) return "NOT_TESTED";
+            if ((counts.PASS || 0) > 0) return "PASS";
+            return "NOT_TESTED";
+        }
+
+        function renderSummary(summary) {
+            const counts = summary.counts || {};
+            const readiness = Number(summary.enterprise_readiness || 0);
+
+            elements.readinessNumber.textContent = `${readiness.toFixed(2)}%`;
+            elements.readinessProgress.style.width = `${Math.max(0, Math.min(100, readiness))}%`;
+            elements.modulesKpi.textContent = summary.modules || 0;
+            elements.featuresKpi.textContent = summary.features || 0;
+            elements.passKpi.textContent = counts.PASS || 0;
+            elements.warningKpi.textContent = counts.WARNING || 0;
+            elements.failKpi.textContent = counts.FAIL || 0;
+            elements.pendingKpi.textContent = counts.PENDING || 0;
+            elements.blockedKpi.textContent = counts.BLOCKED || 0;
+            elements.notTestedKpi.textContent = counts.NOT_TESTED || 0;
+
+            const completedAt = summary.last_run?.completed_at;
+            elements.readinessFootnote.textContent = completedAt
+                ? `Last full validation completed ${formatTimestamp(completedAt)}`
+                : `${summary.tested || 0} tested • ${summary.untested || 0} not tested`;
+        }
+
+        function renderReadiness(readiness) {
+            const decision = String(
+                readiness.decision || "INSUFFICIENT_DATA"
+            ).trim().toUpperCase();
+
+            const releaseGatePassed = Boolean(
+                readiness.release_gate_passed
+            );
+
+            const coverage = Number(
+                readiness.validation_coverage || 0
+            );
+
+            const healthScore = Number(
+                readiness.health_score || 0
+            );
+
+            const stabilityScore = Number(
+                readiness.stability_score || 0
+            );
+
+            const performanceScore = Number(
+                readiness.performance_score || 0
+            );
+
+            const regressionScore = Number(
+                readiness.regression_score || 0
+            );
+
+            const failureRisk = Number(
+                readiness.failure_risk || 0
+            );
+
+            const blockers = Array.isArray(readiness.blockers)
+                ? readiness.blockers
+                : [];
+
+            const warnings = Array.isArray(readiness.warnings)
+                ? readiness.warnings
+                : [];
+
+            const recommendations = Array.isArray(
+                readiness.recommendations
+            )
+                ? readiness.recommendations
+                : [];
+
+            elements.readinessDecisionBadge.textContent =
+                decision.replaceAll("_", " ");
+
+            elements.releaseGateKpi.textContent =
+                releaseGatePassed ? "GO" : "NO GO";
+
+            elements.coverageKpi.textContent =
+                `${coverage.toFixed(2)}%`;
+
+            elements.healthScoreKpi.textContent =
+                `${healthScore.toFixed(2)}%`;
+
+            elements.stabilityScoreKpi.textContent =
+                `${stabilityScore.toFixed(2)}%`;
+
+            elements.performanceScoreKpi.textContent =
+                `${performanceScore.toFixed(2)}%`;
+
+            elements.regressionScoreKpi.textContent =
+                `${regressionScore.toFixed(2)}%`;
+
+            elements.failureRiskKpi.textContent =
+                `${failureRisk.toFixed(2)}%`;
+
+            elements.readinessFindingsKpi.textContent =
+                `${blockers.length} / ${warnings.length}`;
+
+            const readyDecisions = new Set([
+                "READY",
+                "READY_WITH_WARNINGS"
+            ]);
+
+            const warningDecisions = new Set([
+                "READY_WITH_WARNINGS",
+                "INSUFFICIENT_DATA"
+            ]);
+
+            const badgeColor = readyDecisions.has(decision)
+                ? (decision === "READY"
+                    ? "var(--pass)"
+                    : "var(--warning)")
+                : (warningDecisions.has(decision)
+                    ? "var(--warning)"
+                    : "var(--fail)");
+
+            elements.readinessDecisionBadge.style.color =
+                badgeColor;
+
+            elements.readinessDecisionBadge.style.borderColor =
+                badgeColor;
+
+            elements.releaseGateKpi.className =
+                `kpi-value ${
+                    releaseGatePassed
+                        ? "pass-text"
+                        : "fail-text"
+                }`;
+
+            elements.failureRiskKpi.className =
+                `kpi-value ${
+                    failureRisk > 0
+                        ? "fail-text"
+                        : "pass-text"
+                }`;
+
+            elements.readinessFindingsKpi.className =
+                `kpi-value ${
+                    blockers.length > 0
+                        ? "fail-text"
+                        : (warnings.length > 0
+                            ? "warning-text"
+                            : "pass-text")
+                }`;
+
+            if (decision === "READY") {
+                elements.readinessMessage.textContent =
+                    "Enterprise validation is ready. The release gate is open.";
+            } else if (decision === "READY_WITH_WARNINGS") {
+                elements.readinessMessage.textContent =
+                    "Enterprise validation is ready with warnings. Review findings before deployment.";
+            } else if (decision === "BLOCKED") {
+                elements.readinessMessage.textContent =
+                    "Enterprise validation is blocked. Resolve all blockers before deployment.";
+            } else if (decision === "NOT_READY") {
+                elements.readinessMessage.textContent =
+                    "Enterprise validation is not ready. Correct failed readiness requirements before deployment.";
+            } else {
+                elements.readinessMessage.textContent =
+                    "Enterprise readiness cannot be finalized until sufficient validation coverage is available.";
+            }
+
+            if (recommendations.length) {
+                const recommendationText = recommendations
+                    .map((item) => {
+                        if (typeof item === "string") {
+                            return item;
+                        }
+
+                        if (
+                            item &&
+                            typeof item === "object"
+                        ) {
+                            return (
+                                item.message ||
+                                item.recommendation ||
+                                item.description ||
+                                JSON.stringify(item)
+                            );
+                        }
+
+                        return String(item);
+                    })
+                    .filter(Boolean);
+
+                elements.readinessRecommendations.innerHTML =
+                    `<strong>Recommended actions:</strong> ${recommendationText
+                        .map((item) => escapeHtml(item))
+                        .join(" • ")}`;
+            } else if (blockers.length || warnings.length) {
+                elements.readinessRecommendations.textContent =
+                    `${blockers.length} blocker(s) and ${warnings.length} warning(s) require review.`;
+            } else if (releaseGatePassed) {
+                elements.readinessRecommendations.textContent =
+                    "No corrective actions are currently required.";
+            } else {
+                elements.readinessRecommendations.textContent =
+                    "Run all validation modules to generate release recommendations.";
+            }
+        }
+
+        function renderStatistics(statistics) {
+            const executions = Number(statistics.executions || 0);
+            const modulesObserved = Number(statistics.modules_observed || 0);
+            const itemsObserved = Number(statistics.items_observed || 0);
+            const providersObserved = Number(statistics.providers_observed || 0);
+            const passRate = Number(statistics.pass_rate || 0);
+            const warningRate = Number(statistics.warning_rate || 0);
+            const failureRate = Number(statistics.failure_rate || 0);
+            const weightedHealth = Number(
+                statistics.weighted_health_score || 0
+            );
+            const averageDuration = Number(
+                statistics.average_duration_ms || 0
+            );
+            const p95Duration = Number(
+                statistics.p95_duration_ms || 0
+            );
+            const recoveries = Number(statistics.recoveries || 0);
+            const regressions = Number(statistics.regressions || 0);
+
+            elements.statisticsExecutionsKpi.textContent = executions;
+            elements.statisticsModulesKpi.textContent = modulesObserved;
+            elements.statisticsItemsKpi.textContent = itemsObserved;
+            elements.statisticsProvidersKpi.textContent = providersObserved;
+            elements.statisticsPassRateKpi.textContent =
+                `${passRate.toFixed(2)}%`;
+            elements.statisticsWarningRateKpi.textContent =
+                `${warningRate.toFixed(2)}%`;
+            elements.statisticsFailureRateKpi.textContent =
+                `${failureRate.toFixed(2)}%`;
+            elements.statisticsHealthKpi.textContent =
+                `${weightedHealth.toFixed(2)}%`;
+            elements.statisticsAverageDurationKpi.textContent =
+                averageDuration > 0
+                    ? `${averageDuration.toFixed(3)} ms`
+                    : "—";
+            elements.statisticsP95DurationKpi.textContent =
+                p95Duration > 0
+                    ? `${p95Duration.toFixed(3)} ms`
+                    : "—";
+            elements.statisticsRecoveriesKpi.textContent = recoveries;
+            elements.statisticsRegressionsKpi.textContent = regressions;
+
+            const windowHours = Number(
+                statistics.window?.hours || 24
+            );
+
+            elements.statisticsWindowBadge.textContent =
+                `${windowHours.toFixed(0)}-HOUR WINDOW`;
+
+            elements.statisticsRegressionsKpi.className =
+                `kpi-value ${
+                    regressions > 0
+                        ? "fail-text"
+                        : "pass-text"
+                }`;
+
+            elements.statisticsFailureRateKpi.className =
+                `kpi-value ${
+                    failureRate > 0
+                        ? "fail-text"
+                        : "pass-text"
+                }`;
+
+            elements.statisticsWarningRateKpi.className =
+                `kpi-value ${
+                    warningRate > 0
+                        ? "warning-text"
+                        : "pass-text"
+                }`;
+
+            if (executions <= 0) {
+                elements.statisticsMessage.textContent =
+                    "No validation executions are available in the selected statistics window.";
+            } else if (regressions > 0 || failureRate > 0) {
+                elements.statisticsMessage.textContent =
+                    `${executions} execution(s) observed with ${regressions} regression(s) and a ${failureRate.toFixed(2)}% failure rate.`;
+            } else if (warningRate > 0) {
+                elements.statisticsMessage.textContent =
+                    `${executions} execution(s) observed with warnings but no recorded failures.`;
+            } else {
+                elements.statisticsMessage.textContent =
+                    `${executions} execution(s) observed with a ${passRate.toFixed(2)}% pass rate and ${weightedHealth.toFixed(2)}% weighted health.`;
+            }
+        }
+
+        function renderScheduler(scheduler) {
+            const status = scheduler.status || {};
+            const jobs = Array.isArray(scheduler.jobs)
+                ? scheduler.jobs
+                : [];
+            const history = Array.isArray(scheduler.history)
+                ? scheduler.history
+                : [];
+
+            const stateValue = String(
+                status.state || "STOPPED"
+            ).trim().toUpperCase();
+
+            const configuredJobs = Number(
+                status.jobs ?? jobs.length ?? 0
+            );
+
+            const enabledJobs = Number(
+                status.enabled_jobs ?? jobs.filter((job) => job.enabled).length
+            );
+
+            const activeJobs = Array.isArray(status.active_jobs)
+                ? status.active_jobs.length
+                : Number(status.active_jobs || 0);
+
+            const historyEntries = Number(
+                status.history_entries ?? history.length ?? 0
+            );
+
+            const pollInterval = Number(
+                status.poll_interval_seconds || 0
+            );
+
+            const threadAlive = Boolean(
+                status.thread_alive
+            );
+
+            const nextRunAt = status.next_run_at || "";
+
+            elements.schedulerStateBadge.textContent = stateValue;
+            elements.schedulerStateKpi.textContent = stateValue;
+            elements.schedulerJobsKpi.textContent = configuredJobs;
+            elements.schedulerEnabledJobsKpi.textContent = enabledJobs;
+            elements.schedulerActiveJobsKpi.textContent = activeJobs;
+            elements.schedulerHistoryKpi.textContent = historyEntries;
+            elements.schedulerPollIntervalKpi.textContent =
+                pollInterval > 0
+                    ? `${pollInterval.toFixed(1)} sec`
+                    : "—";
+            elements.schedulerThreadKpi.textContent =
+                threadAlive ? "ONLINE" : "OFFLINE";
+            elements.schedulerNextRunKpi.textContent =
+                nextRunAt
+                    ? formatTimestamp(nextRunAt)
+                    : "Not scheduled";
+
+            const running = stateValue === "RUNNING";
+            const paused = stateValue === "PAUSED";
+
+            const stateColor = running
+                ? "var(--pass)"
+                : (paused
+                    ? "var(--warning)"
+                    : "var(--not-tested)");
+
+            elements.schedulerStateBadge.style.color = stateColor;
+            elements.schedulerStateBadge.style.borderColor = stateColor;
+
+            elements.schedulerStateKpi.className =
+                `kpi-value ${
+                    running
+                        ? "pass-text"
+                        : (paused
+                            ? "warning-text"
+                            : "not-tested-text")
+                }`;
+
+            elements.schedulerThreadKpi.className =
+                `kpi-value ${
+                    threadAlive
+                        ? "pass-text"
+                        : "not-tested-text"
+                }`;
+
+            elements.schedulerActiveJobsKpi.className =
+                `kpi-value ${
+                    activeJobs > 0
+                        ? "warning-text"
+                        : "pass-text"
+                }`;
+
+            if (running) {
+                elements.schedulerMessage.textContent =
+                    `Scheduler is running with ${enabledJobs} enabled job(s).`;
+            } else if (paused) {
+                elements.schedulerMessage.textContent =
+                    "Scheduler is paused. Configured jobs will not run until it is resumed.";
+            } else if (configuredJobs > 0) {
+                elements.schedulerMessage.textContent =
+                    `Scheduler is stopped with ${configuredJobs} configured job(s).`;
+            } else {
+                elements.schedulerMessage.textContent =
+                    "The Validation Scheduler is stopped and no jobs are configured.";
+            }
+        }
+
+        function renderTimeline(timeline) {
+            const events = Array.isArray(timeline)
+                ? timeline
+                : [];
+
+            elements.timelineCountBadge.textContent =
+                `${events.length} EVENT${events.length === 1 ? "" : "S"}`;
+
+            if (!events.length) {
+                elements.validationTimelineBody.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            No validation execution history is available.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            elements.validationTimelineBody.innerHTML = events.map((event) => {
+                const status = String(
+                    event.status ||
+                    event.to_status ||
+                    event.current_status ||
+                    "NOT_TESTED"
+                ).toUpperCase();
+
+                const timestamp =
+                    event.timestamp ||
+                    event.tested_at ||
+                    event.started_at ||
+                    event.recorded_at ||
+                    event.completed_at ||
+                    "";
+
+                const eventType =
+                    event.type ||
+                    event.event_type ||
+                    "VALIDATION_EXECUTION";
+
+                const moduleId =
+                    event.module_id ||
+                    event.module ||
+                    "—";
+
+                const itemId =
+                    event.item_id ||
+                    event.validation_item_id ||
+                    "—";
+
+                const providerName =
+                    event.provider_name ||
+                    event.provider ||
+                    "—";
+
+                const duration =
+                    event.duration_ms !== undefined
+                        ? formatDuration(event.duration_ms)
+                        : "—";
+
+                const notes =
+                    event.notes ||
+                    event.message ||
+                    event.description ||
+                    "—";
+
+                return `
+                    <tr>
+                        <td>${escapeHtml(formatTimestamp(timestamp))}</td>
+                        <td>${escapeHtml(eventType)}</td>
+                        <td>${escapeHtml(moduleId)}</td>
+                        <td>${escapeHtml(itemId)}</td>
+                        <td>${escapeHtml(providerName)}</td>
+                        <td>
+                            <span class="status-pill status-${escapeHtml(status)}">
+                                ${escapeHtml(status)}
+                            </span>
+                        </td>
+                        <td>${escapeHtml(duration)}</td>
+                        <td>${escapeHtml(notes)}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function populateModuleFilter(modules) {
+            const current = elements.moduleFilter.value;
+            const options = ['<option value="">All modules</option>'];
+
+            modules.forEach((module) => {
+                options.push(
+                    `<option value="${escapeHtml(module.id)}">${escapeHtml(module.name)}</option>`
+                );
+            });
+
+            elements.moduleFilter.innerHTML = options.join("");
+            elements.moduleFilter.value = current || state.selectedModule;
+        }
+
+        function renderModules(modules) {
+            if (!modules.length) {
+                elements.modulesGrid.innerHTML =
+                    '<div class="empty-state">No validation modules are registered.</div>';
+                return;
+            }
+
+            const cards = modules.map((module) => {
+                const counts = module.counts || {};
+                const status = dominantStatus(counts);
+                return `
+                    <article class="module-card status-${escapeHtml(status)}">
+                        <div class="module-card-head">
+                            <div>
+                                <h3>${escapeHtml(module.name)}</h3>
+                                <p class="module-description">${escapeHtml(module.description)}</p>
+                            </div>
+                            <div class="module-score">${Number(module.readiness || 0).toFixed(2)}%</div>
+                        </div>
+                        <div class="module-stats">
+                            <div class="module-stat">
+                                <span>Features</span>
+                                <strong class="blue-text">${module.features || 0}</strong>
+                            </div>
+                            <div class="module-stat">
+                                <span>Pass</span>
+                                <strong class="pass-text">${counts.PASS || 0}</strong>
+                            </div>
+                            <div class="module-stat">
+                                <span>Fail</span>
+                                <strong class="fail-text">${counts.FAIL || 0}</strong>
+                            </div>
+                            <div class="module-stat">
+                                <span>Warning</span>
+                                <strong class="warning-text">${counts.WARNING || 0}</strong>
+                            </div>
+                            <div class="module-stat">
+                                <span>Pending</span>
+                                <strong class="pending-text">${counts.PENDING || 0}</strong>
+                            </div>
+                            <div class="module-stat">
+                                <span>Not Tested</span>
+                                <strong class="not-tested-text">${counts.NOT_TESTED || 0}</strong>
+                            </div>
+                        </div>
+                        <div class="module-actions">
+                            <button type="button" data-module-id="${escapeHtml(module.id)}">
+                                View ${escapeHtml(module.name)}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            });
+
+            elements.modulesGrid.innerHTML = cards.join("");
+
+            elements.modulesGrid.querySelectorAll("[data-module-id]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    state.selectedModule = button.dataset.moduleId || "";
+                    elements.moduleFilter.value = state.selectedModule;
+                    renderItems(state.data?.items || []);
+                    document.querySelector("#validationItemsBody")
+                        ?.closest(".panel")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+            });
+        }
+
+        function renderItems(items) {
+            const filteredItems = state.selectedModule
+                ? items.filter((item) => item.module_id === state.selectedModule)
+                : items;
+
+            if (!filteredItems.length) {
+                elements.validationItemsBody.innerHTML = `
+                    <tr>
+                        <td colspan="10">No validation items match the selected module.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            elements.validationItemsBody.innerHTML = filteredItems.map((item) => `
+                <tr>
+                    <td>${escapeHtml(item.module_id)}</td>
+                    <td>
+                        <strong>${escapeHtml(item.feature)}</strong>
+                        <div class="module-description">${escapeHtml(item.description)}</div>
+                    </td>
+                    <td>${escapeHtml(item.category)}</td>
+                    <td>${escapeHtml(item.priority)}</td>
+                    <td>
+                        <span class="status-pill status-${escapeHtml(item.status)}">
+                            ${escapeHtml(item.status)}
+                        </span>
+                    </td>
+                    <td>${escapeHtml(item.provider_name || "Not assigned")}</td>
+                    <td>${escapeHtml(formatTimestamp(item.last_tested))}</td>
+                    <td>${escapeHtml(formatDuration(item.duration_ms))}</td>
+                    <td>${escapeHtml(item.notes || "—")}</td>
+                    <td>
+                        <button
+                            type="button"
+                            class="item-run-button"
+                            data-item-id="${escapeHtml(item.id)}"
+                        >
+                            Run
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+
+            elements.validationItemsBody
+                .querySelectorAll("[data-item-id]")
+                .forEach((button) => {
+                    button.addEventListener("click", () => runSingleItem(button.dataset.itemId));
+                });
+        }
+
+        function renderDashboard(data) {
+            state.data = data;
+
+            renderSummary(data.summary || {});
+
+            if (typeof renderReadiness === "function") {
+                renderReadiness(data.readiness || {});
+            }
+
+            if (typeof renderStatistics === "function") {
+                renderStatistics(data.statistics || {});
+            }
+
+            if (typeof renderScheduler === "function") {
+                renderScheduler(data.scheduler || {});
+            }
+
+            if (typeof renderTimeline === "function") {
+                renderTimeline(data.timeline || []);
+            }
+
+            populateModuleFilter(data.modules || []);
+            renderModules(data.modules || []);
+            renderItems(data.items || []);
+        }
+
+        async function refreshDashboard({showLoading = false} = {}) {
+            if (state.requestInProgress) {
+                return;
+            }
+
+            if (showLoading) {
+                setLoading(true, "Refreshing Validation Matrix…");
+            }
+
+            try {
+                clearError();
+                const payload = await apiRequest("/api/validation");
+                renderDashboard(payload.data || {});
+                setConnection("online", `Validation API Online • ${new Date().toLocaleTimeString()}`);
+            } catch (error) {
+                setConnection("error", "Validation API Error");
+                showError(error.message);
+            } finally {
+                if (showLoading) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        async function runValidation() {
+            if (state.requestInProgress) {
+                return;
+            }
+
+            setLoading(true, state.selectedModule
+                ? `Running ${state.selectedModule} validations…`
+                : "Running all validations…"
+            );
+
+            try {
+                clearError();
+                await apiRequest("/api/validation/run", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        module_id: state.selectedModule || null
+                    })
+                });
+                await refreshDashboard();
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function runSingleItem(itemId) {
+            if (!itemId || state.requestInProgress) {
+                return;
+            }
+
+            setLoading(true, `Running validation item ${itemId}…`);
+
+            try {
+                clearError();
+                await apiRequest(`/api/validation/run/${encodeURIComponent(itemId)}`, {
+                    method: "POST",
+                    body: "{}"
+                });
+                await refreshDashboard();
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function resetResults() {
+            if (state.requestInProgress) {
+                return;
+            }
+
+            const scope = state.selectedModule
+                ? `module "${state.selectedModule}"`
+                : "all validation modules";
+
+            if (!window.confirm(`Reset validation results for ${scope}?`)) {
+                return;
+            }
+
+            setLoading(true, "Resetting validation results…");
+
+            try {
+                clearError();
+                await apiRequest("/api/validation/reset", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        module_id: state.selectedModule || null
+                    })
+                });
+                await refreshDashboard();
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function configureAutoRefresh() {
+            if (state.autoRefreshTimer) {
+                clearInterval(state.autoRefreshTimer);
+                state.autoRefreshTimer = null;
+            }
+
+            if (elements.autoRefreshCheckbox.checked) {
+                state.autoRefreshTimer = setInterval(() => {
+                    refreshDashboard();
+                }, 15000);
+            }
+        }
+
+        elements.moduleFilter.addEventListener("change", () => {
+            state.selectedModule = elements.moduleFilter.value;
+            renderItems(state.data?.items || []);
+        });
+
+        elements.runValidationButton.addEventListener("click", runValidation);
+        elements.refreshButton.addEventListener("click", () => refreshDashboard({showLoading: true}));
+        elements.resetButton.addEventListener("click", resetResults);
+        elements.autoRefreshCheckbox.addEventListener("change", configureAutoRefresh);
+
+        configureAutoRefresh();
+        refreshDashboard({showLoading: true});
+    </script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 def run_monitoring_engine(namespace):
     while True:
+        scan_started = namespace['time'].perf_counter()
+        
         namespace['load_config']()
         namespace['discover_infrastructure_interfaces']()
         namespace['discover_cdp_neighbors']()
@@ -101,4 +103,12 @@ def run_monitoring_engine(namespace):
         namespace['apply_switch_link_override_to_device_status'](new_switch_links)
         namespace['last_full_scan'] = namespace['now']()
         namespace['analyze_root_cause_topology']()
+        
+        scan_duration = namespace['time'].perf_counter() - scan_started
+
+        if scan_duration >= 20:
+            namespace['write_event'](
+                f"TIMING | MONITOR SCAN | total={scan_duration:.2f}s"
+            )
+
         namespace['time'].sleep(namespace['CHECK_INTERVAL'])
